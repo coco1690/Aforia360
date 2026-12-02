@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
-import { avisar, Cargador, confirmar, copiar, fecha, fechaHora, Panel, Pildora, registrar } from "./ui";
+import { useAcordeon, avisar, Cargador, confirmar, copiar, fecha, fechaHora, Panel, Pildora, registrar } from "./ui";
 
 export interface LicEstado {
   id: string; clave: string; cliente_id: string; cliente: string; sitio: string; tipo: string; vence: string | null;
@@ -20,6 +20,7 @@ export function Licencias() {
   const [texto, setTexto] = useState(""); const [estado, setEstado] = useState(""); const [cliente, setCliente] = useState("");
   const [nueva, setNueva] = useState(false);
   const [ver, setVer] = useState<LicEstado | null>(null);
+  const ac = useAcordeon();
 
   const cargar = async () => {
     const [l, c, d] = await Promise.all([
@@ -72,14 +73,14 @@ export function Licencias() {
           {filtradas.map((l) => {
             const [met, f] = (l.ultima_activacion ?? "").split("|");
             return (
-              <tr key={l.id} className="clic" onClick={() => setVer(l)}>
+              <tr key={l.id} className={ac.clase(l.id, "clic")} onClick={() => ac.tocar(l.id, () => setVer(l))}>
                 <td data-l="Clave" className="mono titulo">{l.clave}</td>
-                <td data-l="Cliente" className="ancho"><span><b>{l.cliente}</b> · {l.sitio}</span></td>
+                <td data-l="Cliente" className="ancho resumen"><span><b>{l.cliente}</b> · {l.sitio}</span></td>
                 <td data-l="Equipo" className="mono"><span>{l.codigo_equipo ?? <span className="suave">— sin equipo —</span>}{l.equipos_activos > 1 ? ` (+${l.equipos_activos - 1})` : ""}</span></td>
                 <td data-l="Activación">{met ? `${met === "archivo" ? "Archivo .lic" : "En línea"} · ${fecha(f)}` : <span className="suave">—</span>}</td>
                 <td data-l="Vence">{l.vence ? fecha(l.vence) : "Perpetua"}</td>
                 <td data-l="Estado" className="esquina"><Pildora estado={l.estado} /></td>
-                <td className="acc solo-esc"><button className="a-btn ch" onClick={(e) => { e.stopPropagation(); setVer(l); }}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver"}</button></td>
+                <td className="acc"><button className="a-btn ch" onClick={(e) => { e.stopPropagation(); setVer(l); }}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver detalle"}</button></td>
               </tr>
             );
           })}

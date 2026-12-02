@@ -131,6 +131,20 @@ export function Confirmaciones() {
   );
 }
 
+// ---------------- Acordeón (tarjetas en celular) ----------------
+const esCelular = () => window.matchMedia("(max-width: 640px)").matches;
+/** En celular, tocar una tarjeta la despliega/recoge; en PC ejecuta `abrir` (si hay). */
+export function useAcordeon() {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  return {
+    clase: (id: string | number, extra = "") => `acordeon ${extra} ${abierta === String(id) ? "abierta" : ""}`,
+    tocar: (id: string | number, abrir?: () => void) => {
+      if (esCelular()) setAbierta((a) => (a === String(id) ? null : String(id)));
+      else abrir?.();
+    },
+  };
+}
+
 // ---------------- Formatos y utilidades ----------------
 export const fecha = (s: string | null | undefined) => (s ? new Date(s.length === 10 ? `${s}T12:00:00` : s).toLocaleDateString("es-CO") : "—");
 export const fechaHora = (s: string | null | undefined) => (s ? new Date(s).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "—");
