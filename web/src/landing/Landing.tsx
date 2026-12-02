@@ -14,6 +14,7 @@ const Ic = ({ d }: { d: ReactNode }) => (
 
 export function Landing() {
   const [ver, setVer] = useState<Version | null>(null);
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     void supabase.from("versiones").select("version, tamano_mb, notas, publicada").eq("actual", true).maybeSingle().then(({ data }) => setVer(data));
   }, []);
@@ -22,10 +23,17 @@ export function Landing() {
 
   return (
     <>
-      <nav className="l-nav"><div className="l-wrap">
-        <a href="#" className="l-logo"><img src="/logo-blanco.svg" alt="Aforia 360" /></a><div className="sp" />
-        <a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#descargar">Descargar</a><a href="#activar">Activar licencia</a>
-        <a className="l-btn sec" style={{ padding: "9px 16px", fontSize: 14 }} href={`mailto:${SOPORTE}`}>Contacto</a>
+      <nav className={`l-nav ${menu ? "abierto" : ""}`}><div className="l-wrap">
+        <a href="#" className="l-logo" onClick={() => setMenu(false)}><img src="/logo-blanco.svg" alt="Aforia 360" /></a><div className="sp" />
+        <div className="l-links" onClick={() => setMenu(false)}>
+          <a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#descargar">Descargar</a><a href="#activar">Activar licencia</a>
+          <a className="l-btn sec l-contacto" href={`mailto:${SOPORTE}`}>Contacto</a>
+        </div>
+        <button className="l-hamb" aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
       </div></nav>
 
       <header className="l-hero"><div className="l-wrap">
