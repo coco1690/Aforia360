@@ -1,0 +1,19 @@
+﻿CONTRATO DE LICENCIA DE USO — AFORIA 360
+
+Aforia 360 es un programa creado por Diego Rodríguez (Novura). Al instalarlo usted acepta estas condiciones.
+
+1. Licencia por equipo. Cada licencia se activa en un solo computador, identificado por su código de equipo. Para usar el programa en otro computador se necesita otra licencia o liberar la activación anterior con soporte.
+
+2. Modo demostración. Sin una licencia activa el programa abre en modo demostración: se puede revisar, pero no lee los computadores de flujo DL8000.
+
+3. Restricciones. No está permitido copiar, revender, alquilar, descompilar, modificar ni distribuir el programa, ni intentar evitar la activación de la licencia.
+
+4. Datos. El historial de tiquetes, guías y la configuración se guardan solo en este computador. Para activar o verificar la licencia el programa envía a aforia360.tech la clave, el código de equipo, el nombre del equipo y la versión instalada; no envía mediciones ni datos de los despachos.
+
+5. Lectura de los computadores de flujo. Aforia 360 solo lee los DL8000 (Modbus TCP, función 03) y no escribe en ellos. Los tiquetes y guías se generan con los valores que reporta el computador de flujo; el usuario es responsable de revisarlos antes de firmarlos y entregarlos.
+
+6. Garantía. El programa se entrega "tal como está". El autor no responde por pérdidas derivadas de fallas de comunicación, de los equipos de medición o del uso indebido del programa.
+
+7. Vigencia. La licencia rige hasta la fecha de vencimiento indicada en ella. Si se incumplen estas condiciones la licencia puede ser revocada.
+
+Soporte: soporte@aforia360.tech · aforia360.tech

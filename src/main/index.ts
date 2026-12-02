@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { BrowserWindow, Menu, Tray, app, dialog, ipcMain, nativeImage, shell } from "electron";
+import { BrowserWindow, Menu, Tray, app, clipboard, dialog, ipcMain, nativeImage, shell } from "electron";
 import type { DatosCierre, FiltrosHistorial, NuevoDespacho, TipoDocumento, Config, Despacho, Medicion } from "@shared/types";
 import { AlmacenConfig } from "./core/config";
 import { BaseDatos } from "./core/db";
 import { Monitor } from "./core/monitor";
 import { aBbl, netoGls } from "./core/calculos";
 import { Admin } from "./admin";
+import { Licencia } from "./licencia";
 import { carpetaPdf, datosParaVentana, imprimirDocumento, imprimirPrueba, nombreDocumento, ventanaLista } from "./impresion";
 
 // La carpeta de datos se queda en "Cargadero CPF1" para no perder el historial ya guardado
@@ -24,6 +25,7 @@ let cfg: AlmacenConfig;
 let db: BaseDatos;
 let monitor: Monitor;
 let admin: Admin;
+let licencia: Licencia;
 
 function cargarVista(w: BrowserWindow, ruta = "") {
   const url = process.env.ELECTRON_RENDERER_URL;
@@ -106,6 +108,22 @@ function registrarIpc() {
   // Solo administrador: exige sesión activa en la ventana que llama
   const ha = <A extends unknown[], R>(canal: string, fn: (...a: A) => R | Promise<R>) =>
     ipcMain.handle(canal, (e, ...a) => { admin.exigir(e.sender.id); return fn(...(a as A)); });
+
+  h("licencia:estado", () => licencia.estado());
+  h("licencia:activar", async (clave: string) => {
+    const e = await licencia.activarEnLinea(clave);
+    monitor.log("info", `Licencia activada en línea: ${e.datos?.cliente} · ${e.datos?.sitio}`);
+    return e;
+  });
+  h("licencia:cargarArchivo", async () => {
+    const r = await dialog.showOpenDialog(ventana!, { title: "Cargar licencia de Aforia 360", filters: [{ name: "Licencia Aforia 360", extensions: ["lic"] }], properties: ["openFile"] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const e = licencia.cargarArchivo(r.filePaths[0]);
+    monitor.log("info", `Licencia cargada desde archivo: ${e.datos?.cliente} · ${e.datos?.sitio}`);
+    return e;
+  });
+  h("licencia:verificar", async () => { await licencia.verificarEnLinea(true); return licencia.estado(); });
+  h("licencia:copiarCodigo", () => clipboard.writeText(licencia.codigo));
 
   ipcMain.handle("admin:estado", (e) => ({ activo: admin.activo(e.sender.id), tieneClave: admin.tieneClave() }));
   ipcMain.handle("admin:entrar", (e, clave: string) => {
@@ -212,7 +230,10 @@ else {
       : {};
     cfg = new AlmacenConfig(DATOS, inicial);
     db = await BaseDatos.abrir(path.join(DATOS, "cargadero.db"));
-    monitor = new Monitor(() => cfg.actual, db);
+    licencia = new Licencia(DATOS, app.getVersion());
+    // Sin licencia activa el programa abre en modo demostración: no lee los DL8000 (el simulador sí).
+    monitor = new Monitor(() => cfg.actual, db, () => (SIMULADOR ? { activa: true, brazosMax: 50 } : { activa: licencia.activa(), brazosMax: licencia.brazosMax() }));
+    licencia.onCambio((e) => { enviar("licencia", e); monitor.reconfigurar(); });
     admin = new Admin(db);
     // Recuperación si se olvida la clave (requiere acceso físico al PC):
     //   "Aforia 360.exe" --restablecer-clave-admin
@@ -228,7 +249,11 @@ else {
     crearVentana();
     crearTray();
     monitor.iniciar();
-    if (app.isPackaged && !SIMULADOR) app.setLoginItemSettings({ openAtLogin: true });
+    // Verificación en línea de la licencia: al abrir y luego cada 6 h (máximo una consulta al día)
+    void licencia.verificarEnLinea();
+    setInterval(() => void licencia.verificarEnLinea(), 6 * 3600 * 1000);
+    // Inicio con Windows: lo decide la casilla del instalador (archivo autoinicio.flag junto al .exe)
+    if (app.isPackaged && !SIMULADOR) app.setLoginItemSettings({ openAtLogin: fs.existsSync(path.join(path.dirname(process.execPath), "autoinicio.flag")) });
   });
   app.on("before-quit", () => { saliendo = true; monitor?.detener(); });
   app.on("window-all-closed", () => { /* sigue en la bandeja */ });

@@ -34,7 +34,7 @@ export class Monitor extends EventEmitter {
   pausado = false;
   readonly eventos: Evento[] = [];
 
-  constructor(private config: () => Config, private db: BaseDatos) {
+  constructor(private config: () => Config, private db: BaseDatos, private permiso: () => { activa: boolean; brazosMax: number } = () => ({ activa: true, brazosMax: 50 })) {
     super();
   }
 
@@ -50,7 +50,15 @@ export class Monitor extends EventEmitter {
     this.corriendo = true;
     const gen = ++this.generacion;
     const cfg = this.config();
-    for (const b of cfg.brazos.filter((x) => x.activo)) {
+    const p = this.permiso();
+    if (!p.activa) {
+      this.log("aviso", "Modo demostración: active la licencia de este equipo para leer los DL8000");
+      this.emit("estado", this.estados());
+      return;
+    }
+    const activos = cfg.brazos.filter((x) => x.activo);
+    if (activos.length > p.brazosMax) this.log("aviso", `La licencia permite ${p.brazosMax} brazos: se leen los primeros ${p.brazosMax} de ${activos.length}`);
+    for (const b of activos.slice(0, p.brazosMax)) {
       const st: EstadoInterno = { cfg: b, dl: new DL8000(b, cfg), online: false, error: null, prevActiva: null, ultimo: null, actualizado: null, capturando: false, inicioPc: null };
       this.brazos.set(b.nombre, st);
       void this.ciclo(st, gen);

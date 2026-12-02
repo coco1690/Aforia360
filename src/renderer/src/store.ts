@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Config, EstadoBrazo, Evento } from "@shared/types";
+import type { Config, EstadoBrazo, EstadoLicencia, Evento } from "@shared/types";
 
 export type Vista =
   | { v: "vivo" }
@@ -18,6 +18,8 @@ interface Estado {
   setConfig: (c: Config) => void;
   estados: EstadoBrazo[];
   eventos: Evento[];
+  licencia: EstadoLicencia | null;
+  verActivacion: boolean; // muestra la ventana de activación
   pausado: boolean;
   version: number; // sube cuando cambian datos en la BD
   admin: boolean;
@@ -36,6 +38,8 @@ export const useApp = create<Estado>((set, get) => ({
   setConfig: (config) => set({ config }),
   estados: [],
   eventos: [],
+  licencia: null,
+  verActivacion: false,
   pausado: false,
   version: 0,
   admin: false,
@@ -58,6 +62,9 @@ export const useApp = create<Estado>((set, get) => ({
     void api.monitor.estados().then((estados) => set({ estados }));
     void api.monitor.eventos().then((eventos) => set({ eventos }));
     void api.monitor.pausado().then((pausado) => set({ pausado }));
+    // Al abrir sin licencia activa se muestra la activación (se puede cerrar y seguir en demostración)
+    void api.licencia.estado().then((licencia) => set({ licencia, verActivacion: licencia.estado !== "activa" }));
+    const l = api.monitor.alLicencia((licencia) => set({ licencia }));
     const a = api.monitor.alEstado((estados) => set({ estados }));
     const b = api.monitor.alEvento((e) => set((s) => ({ eventos: [e, ...s.eventos].slice(0, 300) })));
     const c = api.monitor.alCambio(() => {
@@ -66,7 +73,7 @@ export const useApp = create<Estado>((set, get) => ({
     });
     void get().refrescarAdmin();
     const t = setInterval(() => void get().refrescarAdmin(), 30000);
-    return () => { a(); b(); c(); clearInterval(t); };
+    return () => { a(); b(); c(); l(); clearInterval(t); };
   },
 }));
 

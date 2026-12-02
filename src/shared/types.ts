@@ -208,6 +208,13 @@ export interface LecturaRegistros {
 export interface Ping { brazo: string; ok: boolean; ms: number; error?: string }
 
 export interface Api {
+  licencia: {
+    estado(): Promise<EstadoLicencia>;
+    activar(clave: string): Promise<EstadoLicencia>;
+    cargarArchivo(): Promise<EstadoLicencia | null>;
+    verificar(): Promise<EstadoLicencia>;
+    copiarCodigo(): Promise<void>;
+  };
   admin: {
     estado(): Promise<{ activo: boolean; tieneClave: boolean }>;
     entrar(clave: string): Promise<boolean>;
@@ -226,6 +233,7 @@ export interface Api {
     leerRegistros(brazo: string, registros: RegCfg[], orden: OrdenBytes): Promise<LecturaRegistros>;
     previsualizar(brazo: string, c: Config): Promise<Omit<Medicion, "id" | "despachoId">>;
     alEstado(cb: (e: EstadoBrazo[]) => void): () => void;
+    alLicencia(cb: (e: EstadoLicencia) => void): () => void;
     alEvento(cb: (e: Evento) => void): () => void;
     alCambio(cb: () => void): () => void;
   };
@@ -254,4 +262,17 @@ export interface Api {
     listo(): void;
   };
   exportarCsv(f: FiltrosHistorial): Promise<string | null>;
+}
+
+// ---------------- Licencia por equipo ----------------
+export interface DatosLicencia {
+  v: number; producto: string; clave: string; codigo: string; cliente: string; sitio: string;
+  tipo: "anual" | "perpetua" | "prueba"; vence: string | null; brazosMax: number; emitida: string;
+}
+export interface EstadoLicencia {
+  estado: "activa" | "sin_licencia" | "vencida" | "revocada" | "otro_equipo" | "invalida";
+  codigo: string;             // código de este equipo
+  datos?: DatosLicencia;
+  mensaje?: string;
+  verificada?: string | null; // última verificación en línea
 }

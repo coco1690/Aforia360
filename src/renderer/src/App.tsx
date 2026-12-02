@@ -8,6 +8,7 @@ import { Configuracion } from "./pages/Configuracion";
 import { MapaRegistros } from "./pages/MapaRegistros";
 import { GuiaImpresion } from "./pages/GuiaImpresion";
 import { AccesoAdmin } from "./components/AccesoAdmin";
+import { Activacion } from "./components/Activacion";
 import logoLateral from "./assets/aforia-lateral.svg";
 
 const ic = (d: ReactNode) => (
@@ -24,7 +25,8 @@ const ICONOS = {
 };
 
 export default function App() {
-  const { vista, ir, iniciar, estados, pausado, toast, admin, pedirClave, refrescarAdmin } = useApp();
+  const { vista, ir, iniciar, estados, pausado, toast, admin, pedirClave, refrescarAdmin, licencia, verActivacion } = useApp();
+  const demo = !!licencia && licencia.estado !== "activa";
   useEffect(() => iniciar(), [iniciar]);
 
   const porCerrar = estados.filter((e) => e.despacho?.estado === "medido").length;
@@ -57,12 +59,23 @@ export default function App() {
           {ICONOS.candado}{admin ? "Salir de administrador" : "Administrador"}
         </button>
         <div className="pie-lateral">
-          <div style={{ color: "#fff" }}><span className={`punto ${pausado ? "off" : ""}`} />{pausado ? "Monitor en pausa" : "Monitor activo"}</div>
+          <div style={{ color: "#fff" }}><span className={`punto ${pausado || demo ? "off" : ""}`} />{demo ? "Modo demostración" : pausado ? "Monitor en pausa" : "Monitor activo"}</div>
+          <button className="pie-licencia" onClick={() => useApp.setState({ verActivacion: true })}>
+            {licencia?.estado === "activa" && licencia.datos
+              ? <>Licencia: {licencia.datos.sitio}{licencia.datos.vence ? ` · vence ${new Date(`${licencia.datos.vence}T12:00:00`).toLocaleDateString("es-CO")}` : ""}</>
+              : <span style={{ color: "#f0b35a" }}>Activar licencia</span>}
+          </button>
           <div>Versión {__VERSION__}</div>
           <div style={{ color: "#93a097", fontSize: 11 }}>Creado por Diego Rodríguez</div>
         </div>
       </aside>
       <main className={`contenido ${clase(vista.v)}`}>
+        {demo && (
+          <div className="banda-demo" role="status">
+            <b>Modo demostración.</b> {licencia?.estado === "sin_licencia" ? "Este equipo no tiene licencia" : licencia?.mensaje ?? "La licencia no es válida"}: no se leen los DL8000.
+            <button className="btn chico" onClick={() => useApp.setState({ verActivacion: true })}>Activar licencia</button>
+          </div>
+        )}
         {vista.v === "vivo" && <EnVivo />}
         {vista.v === "despachos" && <Despachos />}
         {vista.v === "nuevo" && <NuevoDespachoForm brazo={vista.brazo} />}
@@ -73,6 +86,7 @@ export default function App() {
         {vista.v === "mapa" && admin && <MapaRegistros />}
       </main>
       {pedirClave && <AccesoAdmin />}
+      {verActivacion && <Activacion />}
       {toast && <div className={`toast ${toast.error ? "error" : ""}`} role="status">{toast.texto}</div>}
     </div>
   );

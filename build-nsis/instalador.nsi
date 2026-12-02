@@ -1,12 +1,12 @@
 ; Instalador de Aforia 360 (NSIS). Se compila en Linux con makensis, sin wine:
-;   makensis -DVERSION=1.2.0 build-nsis/instalador.nsi
+;   makensis -DVERSION=1.3.0 build-nsis/instalador.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "x64.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.2.0"
+  !define VERSION "1.3.0"
 !endif
 !define APP "Aforia 360"
 !define EXE "Aforia 360.exe"
@@ -28,10 +28,21 @@ VIAddVersionKey /LANG=1034 "LegalCopyright" "Diego Rodríguez"
 !define MUI_ICON "..\resources\icon.ico"
 !define MUI_UNICON "..\resources\icon.ico"
 !define MUI_ABORTWARNING
+!define MUI_WELCOMEFINISHPAGE_BITMAP "lateral.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "lateral.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "cabecera.bmp"
+!define MUI_WELCOMEPAGE_TITLE "Bienvenido a ${APP} ${VERSION}"
+!define MUI_WELCOMEPAGE_TEXT "Este asistente instala ${APP}, el programa para leer los computadores de flujo DL8000 e imprimir el tiquete de medición, el tiquete de despacho y la guía única.$\r$\n$\r$\nSi ya tiene una versión instalada se actualiza: el historial, la configuración y la licencia se conservan.$\r$\n$\r$\nPulse Siguiente para continuar."
+!define MUI_LICENSEPAGE_CHECKBOX
+!define MUI_COMPONENTSPAGE_NODESC
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir ${APP}"
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "licencia.txt"
 !insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -52,13 +63,14 @@ Section "Programa" SecPrograma
   nsExec::Exec 'taskkill /IM "${EXE}" /F'
   Sleep 800
   SetOutPath "$INSTDIR"
+  ; Si se desmarca "Abrir al iniciar Windows" en una actualización, deja de arrancar solo
+  Delete "$INSTDIR\autoinicio.flag"
   File /r "..\dist\win-unpacked\*.*"
   WriteUninstaller "$INSTDIR\Desinstalar ${APP}.exe"
 
   CreateDirectory "$SMPROGRAMS\${APP}"
   CreateShortcut "$SMPROGRAMS\${APP}\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$SMPROGRAMS\${APP}\Desinstalar ${APP}.lnk" "$INSTDIR\Desinstalar ${APP}.exe"
-  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
 
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${APP}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
@@ -68,6 +80,16 @@ Section "Programa" SecPrograma
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Desinstalar ${APP}.exe"'
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
+SectionEnd
+
+Section "Acceso directo en el escritorio" SecEscritorio
+  CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
+SectionEnd
+
+Section "Abrir al iniciar Windows" SecAutoinicio
+  ; El programa lee este archivo y se registra para arrancar con Windows
+  FileOpen $0 "$INSTDIR\autoinicio.flag" w
+  FileClose $0
 SectionEnd
 
 Function un.onInit
