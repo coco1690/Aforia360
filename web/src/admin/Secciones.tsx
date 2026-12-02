@@ -33,9 +33,9 @@ export function Clientes() {
         <tbody>
           {lista.length === 0 && <tr><td colSpan={7} className="a-vacio">Aún no hay clientes</td></tr>}
           {lista.map((c) => (
-            <tr key={c.id}><td data-l="Cliente" className="titulo"><b>{c.nombre}</b></td><td data-l="NIT">{c.nit ?? "—"}</td><td data-l="Contacto">{c.contacto ?? "—"}</td><td data-l="Correo">{c.email ?? "—"}</td><td data-l="Teléfono">{c.telefono ?? "—"}</td>
+            <tr key={c.id} className="clic" onClick={() => setEdit({ id: c.id, nombre: c.nombre, nit: c.nit ?? "", contacto: c.contacto ?? "", email: c.email ?? "", telefono: c.telefono ?? "", notas: c.notas ?? "" })}><td data-l="Cliente" className="titulo"><b>{c.nombre}</b></td><td data-l="NIT">{c.nit ?? "—"}</td><td data-l="Contacto">{c.contacto ?? "—"}</td><td data-l="Correo" className="ancho">{c.email ?? "—"}</td><td data-l="Teléfono">{c.telefono ?? "—"}</td>
               <td data-l="Licencias">{c.licencias?.[0]?.count ?? 0}</td>
-              <td className="acc"><button className="a-btn ch" onClick={() => setEdit({ id: c.id, nombre: c.nombre, nit: c.nit ?? "", contacto: c.contacto ?? "", email: c.email ?? "", telefono: c.telefono ?? "", notas: c.notas ?? "" })}>Editar</button></td></tr>
+              <td className="acc solo-esc"><button className="a-btn ch" onClick={() => setEdit({ id: c.id, nombre: c.nombre, nit: c.nit ?? "", contacto: c.contacto ?? "", email: c.email ?? "", telefono: c.telefono ?? "", notas: c.notas ?? "" })}>Editar</button></td></tr>
           ))}
         </tbody>
       </table></div>}
@@ -69,8 +69,8 @@ export function Activaciones() {
           {lista.length === 0 && <tr><td colSpan={9} className="a-vacio">Aún no hay activaciones</td></tr>}
           {lista.map((a) => (
             <tr key={a.id}><td data-l="Fecha">{fechaHora(a.fecha)}</td><td data-l="Equipo" className="mono titulo">{a.codigo_equipo}</td><td data-l="Nombre del PC">{a.nombre_equipo ?? "—"}</td><td data-l="Licencia" className="mono">{a.licencias?.clave}</td>
-              <td data-l="Cliente">{a.licencias?.clientes?.nombre} · {a.licencias?.sitio}</td><td data-l="Método">{a.metodo === "archivo" ? "Archivo .lic" : "En línea"}</td><td data-l="Versión">{a.version_app ?? "—"}</td>
-              <td data-l="Verificada">{fechaHora(a.ultima_verificacion)}</td><td data-l="Estado">{a.activa ? <span className="p v">Activo</span> : <span className="p g">Liberado</span>}</td></tr>
+              <td data-l="Cliente" className="ancho">{a.licencias?.clientes?.nombre} · {a.licencias?.sitio}</td><td data-l="Método">{a.metodo === "archivo" ? "Archivo .lic" : "En línea"}</td><td data-l="Versión">{a.version_app ?? "—"}</td>
+              <td data-l="Verificada">{fechaHora(a.ultima_verificacion)}</td><td data-l="Estado" className="esquina">{a.activa ? <span className="p v">Activo</span> : <span className="p g">Liberado</span>}</td></tr>
           ))}
         </tbody>
       </table></div>}
@@ -121,7 +121,7 @@ export function Versiones() {
         <tbody>
           {lista.length === 0 && <tr><td colSpan={6} className="a-vacio">Aún no hay versiones publicadas</td></tr>}
           {lista.map((v) => (
-            <tr key={v.id}><td data-l="Versión" className="titulo"><b>{v.version}</b> {v.actual && <span className="p v">Actual</span>}</td><td data-l="Publicada">{fecha(v.publicada)}</td><td data-l="Tamaño">{v.tamano_mb ? `${v.tamano_mb} MB` : "—"}</td><td data-l="Notas">{v.notas ?? "—"}</td>
+            <tr key={v.id}><td data-l="Versión" className="titulo"><b>{v.version}</b> {v.actual && <span className="p v">Actual</span>}</td><td data-l="Publicada">{fecha(v.publicada)}</td><td data-l="Tamaño">{v.tamano_mb ? `${v.tamano_mb} MB` : "—"}</td><td data-l="Notas" className="ancho">{v.notas ?? "—"}</td>
               <td data-l="Enlace"><a href={v.url} target="_blank" rel="noreferrer">Abrir</a></td>
               <td className="acc">{!v.actual && <button className="a-btn ch" onClick={() => hacerActual(v.id, v.version)}>Marcar como actual</button>}</td></tr>
           ))}
@@ -153,7 +153,7 @@ export function Bitacora() {
           {lista.length === 0 && <tr><td colSpan={5} className="a-vacio">Sin registros</td></tr>}
           {lista.map((b) => (
             <tr key={b.id}><td data-l="Fecha">{fechaHora(b.fecha)}</td><td data-l="Quién">{b.actor}</td><td data-l="Acción" className="titulo">{ACCIONES[b.accion] ?? b.accion}</td><td data-l="Licencia" className="mono">{b.licencias?.clave ?? "—"}</td>
-              <td data-l="Detalle" className="suave" style={{ fontSize: 12.5 }}>{b.detalle ? Object.entries(b.detalle).map(([k, v]) => `${k}: ${String(v)}`).join(" · ") : "—"}</td></tr>
+              <td data-l="Detalle" className="suave ancho" style={{ fontSize: 12.5 }}>{b.detalle ? Object.entries(b.detalle).map(([k, v]) => `${k}: ${String(v)}`).join(" · ") : "—"}</td></tr>
           ))}
         </tbody>
       </table></div>}
