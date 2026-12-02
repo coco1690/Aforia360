@@ -4,3 +4,4 @@ dist/
 *.log
 *.tsbuildinfo
 *.nsis.7z
+node_modules
