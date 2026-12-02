@@ -81,10 +81,10 @@ export function Activaciones() {
 }
 
 // ---------------- Versiones ----------------
-interface Version { id: string; version: string; url: string; tamano_mb: number | null; notas: string | null; actual: boolean; publicada: string }
+interface Version { id: string; version: string; url: string; tamano_mb: number | null; notas: string | null; sha256: string | null; actual: boolean; publicada: string }
 export function Versiones() {
   const [lista, setLista] = useState<Version[]>([]);
-  const [f, setF] = useState({ version: "", url: "", tamano_mb: "", notas: "" });
+  const [f, setF] = useState({ version: "", url: "", tamano_mb: "", notas: "", sha256: "" });
   const cargar = async () => { const { data } = await supabase.from("versiones").select("*").order("publicada", { ascending: false }); setLista(data ?? []); };
   useEffect(() => { void cargar(); }, []);
   const hacerActual = async (id: string, version: string) => {
@@ -97,10 +97,11 @@ export function Versiones() {
   };
   const agregar = async () => {
     if (!/^\d+\.\d+\.\d+$/.test(f.version.trim())) return avisar("Versión con formato 1.3.0", true);
+    if (f.sha256.trim() && !/^[0-9a-fA-F]{64}$/.test(f.sha256.trim())) return avisar("La huella SHA-256 debe tener 64 caracteres hexadecimales", true);
     if (!/^https:\/\//.test(f.url.trim())) return avisar("El enlace debe empezar por https://", true);
-    const { data, error } = await supabase.from("versiones").insert({ version: f.version.trim(), url: f.url.trim(), tamano_mb: f.tamano_mb ? Number(f.tamano_mb) : null, notas: f.notas || null }).select("id").single();
+    const { data, error } = await supabase.from("versiones").insert({ version: f.version.trim(), url: f.url.trim(), tamano_mb: f.tamano_mb ? Number(f.tamano_mb) : null, notas: f.notas || null, sha256: f.sha256.trim().toLowerCase() || null }).select("id").single();
     if (error) return avisar(error.message, true);
-    setF({ version: "", url: "", tamano_mb: "", notas: "" });
+    setF({ version: "", url: "", tamano_mb: "", notas: "", sha256: "" });
     await hacerActual(data.id, f.version.trim());
   };
   return (
@@ -111,6 +112,7 @@ export function Versiones() {
           <label className="a-f">Versión<input className="a-in" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} placeholder="1.3.0" /></label>
           <label className="a-f">Enlace de descarga del instalador<input className="a-in" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="https://…/Aforia-360-Setup-1.3.0.exe" /></label>
           <label className="a-f">Tamaño (MB)<input className="a-in" value={f.tamano_mb} onChange={(e) => setF({ ...f, tamano_mb: e.target.value })} /></label>
+          <label className="a-f">Huella SHA-256 (opcional: el programa la verifica antes de instalar)<input className="a-in" style={{ fontFamily: "Consolas, monospace" }} value={f.sha256} onChange={(e) => setF({ ...f, sha256: e.target.value })} placeholder="64 caracteres" /></label>
           <label className="a-f">Notas<input className="a-in" value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} placeholder="Qué cambió" /></label>
           <button className="a-btn pri" onClick={agregar}>Publicar</button>
         </div>

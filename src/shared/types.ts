@@ -215,6 +215,12 @@ export interface Api {
     verificar(): Promise<EstadoLicencia>;
     copiarCodigo(): Promise<void>;
   };
+  actualizacion: {
+    estado(): Promise<EstadoActualizacion>;
+    buscar(): Promise<EstadoActualizacion>;
+    /** Descarga, verifica, respalda la base, instala y cierra el programa (solo administrador). */
+    instalar(): Promise<void>;
+  };
   admin: {
     estado(): Promise<{ activo: boolean; tieneClave: boolean }>;
     entrar(clave: string): Promise<boolean>;
@@ -234,6 +240,7 @@ export interface Api {
     previsualizar(brazo: string, c: Config): Promise<Omit<Medicion, "id" | "despachoId">>;
     alEstado(cb: (e: EstadoBrazo[]) => void): () => void;
     alLicencia(cb: (e: EstadoLicencia) => void): () => void;
+    alActualizacion(cb: (e: EstadoActualizacion) => void): () => void;
     alEvento(cb: (e: Evento) => void): () => void;
     alCambio(cb: () => void): () => void;
   };
@@ -265,6 +272,14 @@ export interface Api {
 }
 
 // ---------------- Licencia por equipo ----------------
+export interface EstadoActualizacion {
+  instalada: string;
+  estado: "al_dia" | "disponible" | "descargando" | "listo" | "instalando" | "error";
+  nueva?: { version: string; notas: string | null; tamanoMb: number | null; publicada: string };
+  progreso?: number;
+  error?: string;
+}
+
 export interface DatosLicencia {
   v: number; producto: string; clave: string; codigo: string; cliente: string; sitio: string;
   tipo: "anual" | "perpetua" | "prueba"; vence: string | null; brazosMax: number; emitida: string;

@@ -4,6 +4,12 @@ Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "LogicLib.nsh"
+
+; Actualización silenciosa desde el programa: "Setup.exe /S /ACTUALIZAR".
+; Conserva el acceso directo y el inicio con Windows tal como estaban y vuelve a abrir el programa.
+Var teniaEscritorio
+Var teniaAutoinicio
 
 !ifndef VERSION
   !define VERSION "1.3.0"
@@ -63,6 +69,13 @@ Section "Programa" SecPrograma
   nsExec::Exec 'taskkill /IM "${EXE}" /F'
   Sleep 800
   SetOutPath "$INSTDIR"
+  ; Opciones de la instalación anterior (para respetarlas en la actualización silenciosa)
+  StrCpy $teniaEscritorio "0"
+  StrCpy $teniaAutoinicio "0"
+  IfFileExists "$DESKTOP\${APP}.lnk" 0 +2
+    StrCpy $teniaEscritorio "1"
+  IfFileExists "$INSTDIR\autoinicio.flag" 0 +2
+    StrCpy $teniaAutoinicio "1"
   ; Si se desmarca "Abrir al iniciar Windows" en una actualización, deja de arrancar solo
   Delete "$INSTDIR\autoinicio.flag"
   File /r "..\dist\win-unpacked\*.*"
@@ -83,14 +96,29 @@ Section "Programa" SecPrograma
 SectionEnd
 
 Section "Acceso directo en el escritorio" SecEscritorio
+  ${If} ${Silent}
+  ${AndIf} $teniaEscritorio != "1"
+    Return
+  ${EndIf}
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
 Section "Abrir al iniciar Windows" SecAutoinicio
+  ${If} ${Silent}
+  ${AndIf} $teniaAutoinicio != "1"
+    Return
+  ${EndIf}
   ; El programa lee este archivo y se registra para arrancar con Windows
   FileOpen $0 "$INSTDIR\autoinicio.flag" w
   FileClose $0
 SectionEnd
+
+Function .onInstSuccess
+  ; En la actualización silenciosa no hay página final: se vuelve a abrir el programa
+  ${If} ${Silent}
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
 
 Function un.onInit
   SetRegView 64

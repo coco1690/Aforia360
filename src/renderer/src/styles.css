@@ -324,3 +324,6 @@ body.imprimiendo { background: #fff; }
 .act-copiar { margin-left: auto; background: none; border: 0; color: #1f7a4d; font: inherit; font-family: Inter, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .act-nota { font-size: 12px; line-height: 1.5; }
 .act-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 13.5px; } .act-dl dt { color: #5b6660; } .act-dl dd { margin: 0; }
+.act-barra { position: relative; height: 26px; border-radius: 8px; background: #eef1ee; overflow: hidden; font-size: 12.5px; }
+.act-barra div { position: absolute; inset: 0 auto 0 0; background: #86E3BA; transition: width .3s; }
+.act-barra span { position: relative; display: block; text-align: center; line-height: 26px; color: #0f2a1c; font-weight: 600; }

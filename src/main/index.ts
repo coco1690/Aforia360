@@ -8,6 +8,7 @@ import { Monitor } from "./core/monitor";
 import { aBbl, netoGls } from "./core/calculos";
 import { Admin } from "./admin";
 import { Licencia } from "./licencia";
+import { Actualizador } from "./actualizacion";
 import { carpetaPdf, datosParaVentana, imprimirDocumento, imprimirPrueba, nombreDocumento, ventanaLista } from "./impresion";
 
 // La carpeta de datos se queda en "Cargadero CPF1" para no perder el historial ya guardado
@@ -26,6 +27,7 @@ let db: BaseDatos;
 let monitor: Monitor;
 let admin: Admin;
 let licencia: Licencia;
+let actualizador: Actualizador;
 
 function cargarVista(w: BrowserWindow, ruta = "") {
   const url = process.env.ELECTRON_RENDERER_URL;
@@ -108,6 +110,14 @@ function registrarIpc() {
   // Solo administrador: exige sesión activa en la ventana que llama
   const ha = <A extends unknown[], R>(canal: string, fn: (...a: A) => R | Promise<R>) =>
     ipcMain.handle(canal, (e, ...a) => { admin.exigir(e.sender.id); return fn(...(a as A)); });
+  h("actualizacion:estado", () => actualizador.estado());
+  h("actualizacion:buscar", () => actualizador.buscar());
+  ha("actualizacion:instalar", async () => {
+    const exe = await actualizador.descargar();
+    await actualizador.instalar(exe);
+    monitor.log("info", "Instalando actualización: el programa se cerrará y volverá a abrir");
+    setTimeout(() => { saliendo = true; app.quit(); }, 800);
+  });
 
   h("licencia:estado", () => licencia.estado());
   h("licencia:activar", async (clave: string) => {
@@ -234,6 +244,8 @@ else {
     // Sin licencia activa el programa abre en modo demostración: no lee los DL8000 (el simulador sí).
     monitor = new Monitor(() => cfg.actual, db, () => (SIMULADOR ? { activa: true, brazosMax: 50 } : { activa: licencia.activa(), brazosMax: licencia.brazosMax() }));
     licencia.onCambio((e) => { enviar("licencia", e); monitor.reconfigurar(); });
+    actualizador = new Actualizador(app.getVersion(), DATOS);
+    actualizador.onCambio((e) => enviar("actualizacion", e));
     admin = new Admin(db);
     // Recuperación si se olvida la clave (requiere acceso físico al PC):
     //   "Aforia 360.exe" --restablecer-clave-admin
@@ -252,6 +264,8 @@ else {
     // Verificación en línea de la licencia: al abrir y luego cada 6 h (máximo una consulta al día)
     void licencia.verificarEnLinea();
     setInterval(() => void licencia.verificarEnLinea(), 6 * 3600 * 1000);
+    // Busca actualizaciones al abrir y cada 6 h (sin internet no pasa nada)
+    if (!SIMULADOR) { void actualizador.buscar(); setInterval(() => void actualizador.buscar(), 6 * 3600 * 1000); }
     // Inicio con Windows: lo decide la casilla del instalador (archivo autoinicio.flag junto al .exe)
     if (app.isPackaged && !SIMULADOR) app.setLoginItemSettings({ openAtLogin: fs.existsSync(path.join(path.dirname(process.execPath), "autoinicio.flag")) });
   });

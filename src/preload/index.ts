@@ -8,12 +8,14 @@ const escuchar = <T>(canal: string) => (cb: (v: T) => void) => {
   return () => { ipcRenderer.removeListener(canal, f); };
 };
 
+const actualizacion = { estado: inv("actualizacion:estado"), buscar: inv("actualizacion:buscar"), instalar: inv("actualizacion:instalar") };
 const licencia = {
   estado: inv("licencia:estado"), activar: inv("licencia:activar"), cargarArchivo: inv("licencia:cargarArchivo"),
   verificar: inv("licencia:verificar"), copiarCodigo: inv("licencia:copiarCodigo"),
 };
 const api: Api = {
   licencia,
+  actualizacion,
   admin: {
     estado: inv("admin:estado"), entrar: inv("admin:entrar"), crearClave: inv("admin:crearClave"),
     cambiarClave: inv("admin:cambiarClave"), salir: inv("admin:salir"),
@@ -23,7 +25,7 @@ const api: Api = {
     estados: inv("monitor:estados"), eventos: inv("monitor:eventos"), pausar: inv("monitor:pausar"),
     pausado: inv("monitor:pausado"), probar: inv("monitor:probar"),
     ping: inv("monitor:ping"), leerRegistros: inv("monitor:leerRegistros"), previsualizar: inv("monitor:previsualizar"),
-    alEstado: escuchar("estado"), alLicencia: escuchar("licencia"), alEvento: escuchar("evento"), alCambio: escuchar("cambio"),
+    alEstado: escuchar("estado"), alLicencia: escuchar("licencia"), alActualizacion: escuchar("actualizacion"), alEvento: escuchar("evento"), alCambio: escuchar("cambio"),
   } as Api["monitor"],
   despachos: {
     listar: inv("despachos:listar"), pagina: inv("despachos:pagina"), obtener: inv("despachos:obtener"), crear: inv("despachos:crear"),

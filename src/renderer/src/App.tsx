@@ -9,6 +9,7 @@ import { MapaRegistros } from "./pages/MapaRegistros";
 import { GuiaImpresion } from "./pages/GuiaImpresion";
 import { AccesoAdmin } from "./components/AccesoAdmin";
 import { Activacion } from "./components/Activacion";
+import { Actualizacion } from "./components/Actualizacion";
 import logoLateral from "./assets/aforia-lateral.svg";
 
 const ic = (d: ReactNode) => (
@@ -25,7 +26,7 @@ const ICONOS = {
 };
 
 export default function App() {
-  const { vista, ir, iniciar, estados, pausado, toast, admin, pedirClave, refrescarAdmin, licencia, verActivacion } = useApp();
+  const { vista, ir, iniciar, estados, pausado, toast, admin, pedirClave, refrescarAdmin, licencia, verActivacion, actualizacion, verActualizacion } = useApp();
   const demo = !!licencia && licencia.estado !== "activa";
   useEffect(() => iniciar(), [iniciar]);
 
@@ -69,6 +70,11 @@ export default function App() {
             </button>
           ) : null}
           <div>Versión {__VERSION__}</div>
+          {admin && actualizacion && actualizacion.estado !== "al_dia" && actualizacion.nueva && (
+            <button className="pie-licencia" style={{ color: "#86E3BA" }} onClick={() => useApp.setState({ verActualizacion: true })}>
+              {actualizacion.estado === "descargando" ? `Descargando ${actualizacion.nueva.version}… ${actualizacion.progreso ?? 0} %` : `Actualizar a ${actualizacion.nueva.version}`}
+            </button>
+          )}
           <div style={{ color: "#93a097", fontSize: 11 }}>Creado por Diego Rodríguez</div>
         </div>
       </aside>
@@ -90,6 +96,7 @@ export default function App() {
       </main>
       {pedirClave && <AccesoAdmin />}
       {verActivacion && (demo || admin) && <Activacion />}
+      {verActualizacion && admin && <Actualizacion />}
       {toast && <div className={`toast ${toast.error ? "error" : ""}`} role="status">{toast.texto}</div>}
     </div>
   );
