@@ -23,16 +23,16 @@ export function Landing() {
   return (
     <>
       <nav className="l-nav"><div className="l-wrap">
-        <a href="#"><img src="/logo-blanco.svg" alt="Aforia 360" /></a><div className="sp" />
+        <a href="#" className="l-logo"><img src="/logo-blanco.svg" alt="Aforia 360" /></a><div className="sp" />
         <a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#descargar">Descargar</a><a href="#activar">Activar licencia</a>
         <a className="l-btn sec" style={{ padding: "9px 16px", fontSize: 14 }} href={`mailto:${SOPORTE}`}>Contacto</a>
       </div></nav>
 
       <header className="l-hero"><div className="l-wrap">
         <div>
-          <span className="l-eti">PARA CARGADEROS CON DL8000</span>
+          <span className="l-eti">PARA CARGADEROS DE CRUDO</span>
           <h1>Del cargue a la guía,<br /><em>sin digitar dos veces.</em></h1>
-          <p>Aforia 360 lee los computadores de flujo Emerson DL8000 por Modbus, captura cada transacción sola e imprime el tiquete de medición, el tiquete de despacho y la guía única con consecutivo.</p>
+          <p>Aforia 360 lee los computadores de flujo por Modbus TCP, captura cada transacción sola e imprime el tiquete de medición, el tiquete de despacho y la guía única con consecutivo.</p>
           <div className="l-acc">
             {ver ? <a className="l-btn pri" href={descargar}>⬇ Descargar para Windows</a> : <span className="l-btn pri" style={{ opacity: .6 }}>Descarga disponible pronto</span>}
             <a className="l-btn sec" href="#activar">Activar licencia</a>
@@ -48,7 +48,7 @@ export function Landing() {
         <div className="l-tres">
           <div className="l-tar"><Ic d={<><circle cx="12" cy="12" r="3" /><path d="M3 12h3M18 12h3M12 3v3M12 18v3" /></>} /><b>Monitoreo en vivo</b><p>Estado de cada brazo: libre, cargando o sin comunicación, con galones netos, caudal, temperatura y presión.</p></div>
           <div className="l-tar"><Ic d={<><path d="M6 9V2h12v7" /><rect x="6" y="14" width="12" height="8" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /></>} /><b>Tiquete, despacho y guía</b><p>Captura automática al terminar el cargue. La guía única sale con consecutivo y copia en PDF.</p></div>
-          <div className="l-tar"><Ic d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />} /><b>Solo lectura Modbus</b><p>Usa únicamente la función 03: nunca escribe en los DL8000 de transferencia de custodia.</p></div>
+          <div className="l-tar"><Ic d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />} /><b>Solo lectura Modbus</b><p>Usa únicamente la función 03: nunca escribe en los computadores de flujo de transferencia de custodia.</p></div>
           <div className="l-tar"><Ic d={<><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>} /><b>Historial completo</b><p>Búsqueda por placa, guía o tiquete, reimpresión con marca de copia y exportación a Excel.</p></div>
           <div className="l-tar"><Ic d={<><path d="M4 6h16M4 12h16M4 18h10" /></>} /><b>Mapa de registros</b><p>Asigna cada dato del tiquete a su registro y verifícalo en vivo, sin tocar el programa.</p></div>
           <div className="l-tar"><Ic d={<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>} /><b>100 % local</b><p>No necesita internet para operar. La base de datos queda en el mismo PC del cargadero.</p></div>
@@ -61,7 +61,7 @@ export function Landing() {
           <div className="l-pa"><span>PASO 1</span><b>Descargue e instale</b><p>Ejecute el instalador en el PC del cargadero.</p></div>
           <div className="l-pa"><span>PASO 2</span><b>Copie el código del equipo</b><p>Al abrir, Aforia 360 muestra un código único de ese PC.</p></div>
           <div className="l-pa"><span>PASO 3</span><b>Active la licencia</b><p>En línea desde el programa, o aquí con el código si el PC no tiene internet.</p></div>
-          <div className="l-pa"><span>PASO 4</span><b>Configure y cargue</b><p>IP de cada DL8000, mapa de registros y listo para despachar.</p></div>
+          <div className="l-pa"><span>PASO 4</span><b>Configure y cargue</b><p>IP de cada computador de flujo, mapa de registros y listo para despachar.</p></div>
         </div>
       </div></section>
 

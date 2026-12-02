@@ -26,7 +26,7 @@ body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #18201b; bac
 .l-hero small { display: block; color: #7f8c84; margin-top: 14px; font-size: 13px; }
 .l-shot { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.45); border: 1px solid #2a3a30; }
 .l-shot img { width: 100%; display: block; }
-.l-sec { padding: 76px 0; }
+.l-sec { padding: 76px 0; background: #fff; }
 .l-sec h2 { font-size: 34px; margin: 0 0 10px; letter-spacing: -.5px; }
 .l-lead { color: #5b6660; font-size: 17px; margin: 0 0 40px; max-width: 720px; line-height: 1.5; }
 .l-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
@@ -34,7 +34,7 @@ body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #18201b; bac
 .l-tar .ic { width: 42px; height: 42px; border-radius: 10px; background: #e7f6ee; color: #17633d; display: grid; place-items: center; margin-bottom: 14px; }
 .l-tar b { font-size: 17px; display: block; margin-bottom: 6px; }
 .l-tar p { margin: 0; color: #5b6660; line-height: 1.5; font-size: 14.5px; }
-.l-gris { background: #f2f3f0; }
+.l-sec.l-gris { background: #f2f3f0; }
 .l-linea { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .l-pa { background: #fff; border-radius: 14px; padding: 22px; border: 1px solid #e3e5e1; }
 .l-pa span { font-size: 13px; color: #1f7a4d; font-weight: 700; }
@@ -56,6 +56,16 @@ body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #18201b; bac
 @media (max-width: 900px) {
   .l-hero .l-wrap, .l-dos { grid-template-columns: 1fr; }
   .l-tres { grid-template-columns: 1fr 1fr; } .l-linea { grid-template-columns: 1fr 1fr; }
-  .l-nav a:not(.l-btn) { display: none; }
+  .l-nav a:not(.l-btn):not(.l-logo) { display: none; }
+  .l-hero { padding: 44px 0 52px; }
 }
-@media (max-width: 560px) { .l-tres, .l-linea { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .l-tres, .l-linea { grid-template-columns: 1fr; }
+  .l-nav .l-wrap { height: 60px; gap: 12px; } .l-nav img { height: 32px; }
+  .l-hero .l-wrap { gap: 32px; }
+  .l-hero p { font-size: 16px; margin-bottom: 24px; }
+  .l-acc .l-btn { flex: 1 1 100%; }
+  .l-sec { padding: 52px 0; } .l-sec h2 { font-size: 27px; } .l-lead { font-size: 15.5px; margin-bottom: 26px; }
+  .l-caja { padding: 22px; }
+  .l-pie .l-wrap { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
