@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 import { Licencias } from "./Licencias";
 import { Clientes, Activaciones, Versiones, Bitacora } from "./Secciones";
 import { Toast } from "./ui";
+import { alCambiarInstalacion, esIOS, instalada, instalar, puedeInstalar } from "./pwa";
 import "./admin.css";
 
 type Seccion = "licencias" | "clientes" | "activaciones" | "versiones" | "bitacora";
@@ -12,6 +13,10 @@ export function Admin() {
   const [sesion, setSesion] = useState<Session | null | undefined>(undefined);
   const [esAdmin, setEsAdmin] = useState<boolean | null>(null);
   const [sec, setSec] = useState<Seccion>("licencias");
+  const [menu, setMenu] = useState(false);
+  const [, refrescar] = useState(0);
+  const [verAyudaIOS, setVerAyudaIOS] = useState(false);
+  useEffect(() => alCambiarInstalacion(() => refrescar((n) => n + 1)), []);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSesion(data.session));
@@ -35,13 +40,24 @@ export function Admin() {
   );
   if (sesion.user.user_metadata?.debe_cambiar_clave) return <CambiarClave />;
 
-  const item = (s: Seccion, t: string) => <button className={`a-it ${sec === s ? "on" : ""}`} onClick={() => setSec(s)}>{t}</button>;
+  const item = (s: Seccion, t: string) => <button className={`a-it ${sec === s ? "on" : ""}`} onClick={() => { setSec(s); setMenu(false); }}>{t}</button>;
+  const ofrecerIOS = location.hostname.startsWith("admin.") && esIOS() && !instalada();
   return (
     <div className="a-app">
-      <aside className="a-lat">
+      <header className="a-top">
+        <img src="/logo-blanco.svg" alt="Aforia 360" />
+        <button className="a-hamb" aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{menu ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
+        </button>
+      </header>
+      {menu && <div className="a-velo a-velo-menu" onClick={() => setMenu(false)} />}
+      <aside className={`a-lat ${menu ? "abierto" : ""}`}>
         <img src="/logo-blanco.svg" alt="Aforia 360" />
         {item("licencias", "Licencias")}{item("clientes", "Clientes")}{item("activaciones", "Activaciones")}{item("versiones", "Versiones e instalador")}{item("bitacora", "Bitácora")}
         <div className="sp" />
+        {puedeInstalar() && <button className="a-it a-instalar" onClick={() => void instalar()}>Instalar como app</button>}
+        {ofrecerIOS && <button className="a-it a-instalar" onClick={() => setVerAyudaIOS(!verAyudaIOS)}>Instalar como app</button>}
+        {ofrecerIOS && verAyudaIOS && <div className="a-ayuda">En Safari toque <b>Compartir</b> (□↑) y luego <b>Agregar a inicio</b>.</div>}
         <div className="a-us">{sesion.user.email} · Administrador<br /><button onClick={() => supabase.auth.signOut()}>Cerrar sesión</button></div>
       </aside>
       <main className="a-main">
