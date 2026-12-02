@@ -16,7 +16,8 @@ import { carpetaPdf, datosParaVentana, imprimirDocumento, imprimirPrueba, nombre
 app.setPath("userData", path.join(app.getPath("appData"), "Cargadero CPF1"));
 
 // Modo simulador: npm run dev -- --simulador  (brazos en 127.0.0.1:5020..5025)
-const SIMULADOR = process.argv.includes("--simulador") || process.env.CARGADERO_SIM === "1";
+// Simulador solo en desarrollo: en el programa instalado se ignora, porque el simulador no exige licencia.
+const SIMULADOR = !app.isPackaged && (process.argv.includes("--simulador") || process.env.CARGADERO_SIM === "1");
 const DATOS = path.join(app.getPath("userData"), SIMULADOR ? "datos-simulador" : "datos");
 
 let ventana: BrowserWindow | null = null;

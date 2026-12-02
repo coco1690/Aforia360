@@ -1,0 +1,11 @@
+# Cambios en la lógica de licencias requieren aprobación del dueño
+src/main/licencia.ts           @coco1690
+src/main/actualizacion.ts      @coco1690
+src/main/core/monitor.ts       @coco1690
+src/main/index.ts              @coco1690
+src/renderer/src/components/Activacion.tsx @coco1690
+web/supabase/                  @coco1690
+build-nsis/                    @coco1690
+AGENTS.md                      @coco1690
+CLAUDE.md                      @coco1690
+.github/                       @coco1690
