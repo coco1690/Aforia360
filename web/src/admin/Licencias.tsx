@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
-import { avisar, fecha, fechaHora, Pildora, registrar } from "./ui";
+import { avisar, Cargador, confirmar, copiar, fecha, fechaHora, Panel, Pildora, registrar } from "./ui";
 
 export interface LicEstado {
   id: string; clave: string; cliente_id: string; cliente: string; sitio: string; tipo: string; vence: string | null;
@@ -14,6 +14,7 @@ const unAnio = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 1);
 
 export function Licencias() {
   const [lics, setLics] = useState<LicEstado[]>([]);
+  const [cargando, setCargando] = useState(true);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [descargas, setDescargas] = useState(0);
   const [texto, setTexto] = useState(""); const [estado, setEstado] = useState(""); const [cliente, setCliente] = useState("");
@@ -28,6 +29,7 @@ export function Licencias() {
     ]);
     if (l.error) avisar(l.error.message, true);
     setLics((l.data as LicEstado[]) ?? []); setClientes(c.data ?? []); setDescargas(d.data?.total ?? 0);
+    setCargando(false);
   };
   useEffect(() => { void cargar(); }, []);
 
@@ -54,7 +56,7 @@ export function Licencias() {
         <div className="a-k"><span>Descargas del instalador</span><b>{descargas}</b><small>últimos 30 días</small></div>
       </div>
       <div className="a-filtros">
-        <input style={{ width: 320 }} placeholder="Buscar cliente, sitio, clave o código de equipo…" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <input type="search" style={{ width: 320 }} placeholder="Buscar cliente, sitio, clave o código de equipo…" value={texto} onChange={(e) => setTexto(e.target.value)} />
         <select value={estado} onChange={(e) => setEstado(e.target.value)}>
           <option value="">Estado: Todos</option><option value="activa">Activa</option><option value="sin_activar">Sin activar</option>
           <option value="vence_pronto">Vence pronto</option><option value="vencida">Vencida</option><option value="revocada">Revocada</option>
@@ -63,26 +65,26 @@ export function Licencias() {
           <option value="">Cliente: Todos</option>{clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
       </div>
-      <div className="a-tabla"><table>
+      {cargando ? <Cargador texto="Cargando licencias…" /> : <div className="a-tabla tarjetas"><table>
         <thead><tr><th>Clave</th><th>Cliente · sitio</th><th>Código de equipo</th><th>Activación</th><th>Vence</th><th>Estado</th><th /></tr></thead>
         <tbody>
           {filtradas.length === 0 && <tr><td colSpan={7} className="a-vacio">{lics.length ? "Sin resultados" : "Aún no hay licencias. Cree un cliente y luego una licencia."}</td></tr>}
           {filtradas.map((l) => {
             const [met, f] = (l.ultima_activacion ?? "").split("|");
             return (
-              <tr key={l.id}>
-                <td className="mono">{l.clave}</td>
-                <td><b>{l.cliente}</b> · {l.sitio}</td>
-                <td className="mono">{l.codigo_equipo ?? <span className="suave">— sin equipo —</span>}{l.equipos_activos > 1 ? ` (+${l.equipos_activos - 1})` : ""}</td>
-                <td>{met ? `${met === "archivo" ? "Archivo .lic" : "En línea"} · ${fecha(f)}` : <span className="suave">—</span>}</td>
-                <td>{l.vence ? fecha(l.vence) : "Perpetua"}</td>
-                <td><Pildora estado={l.estado} /></td>
-                <td><button className="a-btn ch" onClick={() => setVer(l)}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver"}</button></td>
+              <tr key={l.id} className="clic" onClick={() => setVer(l)}>
+                <td data-l="Clave" className="mono titulo">{l.clave}</td>
+                <td data-l="Cliente"><span><b>{l.cliente}</b> · {l.sitio}</span></td>
+                <td data-l="Equipo" className="mono"><span>{l.codigo_equipo ?? <span className="suave">— sin equipo —</span>}{l.equipos_activos > 1 ? ` (+${l.equipos_activos - 1})` : ""}</span></td>
+                <td data-l="Activación">{met ? `${met === "archivo" ? "Archivo .lic" : "En línea"} · ${fecha(f)}` : <span className="suave">—</span>}</td>
+                <td data-l="Vence">{l.vence ? fecha(l.vence) : "Perpetua"}</td>
+                <td data-l="Estado"><Pildora estado={l.estado} /></td>
+                <td className="acc"><button className="a-btn ch" onClick={(e) => { e.stopPropagation(); setVer(l); }}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver"}</button></td>
               </tr>
             );
           })}
         </tbody>
-      </table></div>
+      </table></div>}
       {nueva && <NuevaLicencia clientes={clientes} cerrar={() => setNueva(false)} creada={() => void cargar()} />}
       {ver && <Detalle lic={ver} cerrar={() => setVer(null)} cambio={async () => { await cargar(); }} />}
     </>
@@ -101,15 +103,13 @@ function NuevaLicencia({ clientes, cerrar, creada }: { clientes: Cliente[]; cerr
       cliente_id: f.cliente_id, sitio: f.sitio.trim(), tipo: f.tipo, vence: f.tipo === "perpetua" ? null : f.vence,
       brazos_max: Number(f.brazos_max), equipos_max: Number(f.equipos_max), notas: f.notas || null,
     }).select("id, clave").single();
-    if (error) return setError(error.message);
+    if (error) { setError(error.message); return avisar(error.message, true); }
     await registrar("licencia_creada", data.id, { sitio: f.sitio, tipo: f.tipo, vence: f.vence });
-    setClave(data.clave); creada();
+    setClave(data.clave); creada(); avisar("Licencia creada");
   };
   return (
-    <>
-      <div className="a-velo" onClick={cerrar} />
-      <div className="a-drawer">
-        <h2>Nueva licencia</h2><div className="sub">Se genera una clave. El cliente la usa para activar un equipo.</div>
+    <Panel titulo="Nueva licencia" sub="Se genera una clave. El cliente la usa para activar un equipo." cerrar={cerrar}
+      acciones={clave ? <button className="a-btn pri" onClick={cerrar}>Listo</button> : <><button className="a-btn" onClick={cerrar}>Cancelar</button><button className="a-btn pri" onClick={crear}>Crear licencia</button></>}>
         <label className="a-f">Cliente<select value={f.cliente_id} onChange={set("cliente_id")} disabled={!!clave}>{clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
         <label className="a-f">Sitio o equipo<input value={f.sitio} onChange={set("sitio")} placeholder="CPF1 · PC del cargadero" disabled={!!clave} /></label>
         <div className="a-fila">
@@ -123,10 +123,8 @@ function NuevaLicencia({ clientes, cerrar, creada }: { clientes: Cliente[]; cerr
         <label className="a-f">Notas internas<textarea rows={3} value={f.notas} onChange={set("notas")} placeholder="Factura, forma de pago…" disabled={!!clave} /></label>
         {error && <div className="a-err">{error}</div>}
         {clave && <div className="a-res">Clave generada: <b className="k2">{clave}</b><br />Envíela al cliente. Queda <b>sin activar</b> hasta que la use en un equipo.
-          <div style={{ marginTop: 8 }}><button className="a-btn ch" onClick={() => { void navigator.clipboard.writeText(clave); avisar("Clave copiada"); }}>Copiar clave</button></div></div>}
-        <div className="a-acc">{clave ? <button className="a-btn pri" onClick={cerrar}>Listo</button> : <><button className="a-btn" onClick={cerrar}>Cancelar</button><button className="a-btn pri" onClick={crear}>Crear licencia</button></>}</div>
-      </div>
-    </>
+          <div style={{ marginTop: 8 }}><button className="a-btn ch" onClick={() => void copiar(clave, "Clave copiada")}>Copiar clave</button></div></div>}
+    </Panel>
   );
 }
 
@@ -146,18 +144,20 @@ function Detalle({ lic, cerrar, cambio }: { lic: LicEstado; cerrar: () => void; 
     await registrar(accion, lic.id, cambios); avisar(msg); await cambio(); cerrar();
   };
   const liberar = async (a: Activacion) => {
-    if (!confirm(`¿Liberar el equipo ${a.codigo_equipo}? Ese PC deja de estar activado (al vencer su archivo o en la próxima verificación en línea) y la clave queda libre para otro equipo.`)) return;
+    if (!(await confirmar("Liberar equipo", `El equipo ${a.codigo_equipo} deja de estar activado (en su próxima verificación en línea o al vencer su archivo) y la clave queda libre para otro equipo.`, { si: "Liberar", peligro: true }))) return;
     const { error } = await supabase.from("activaciones").update({ activa: false, liberada: new Date().toISOString() }).eq("id", a.id);
     if (error) return avisar(error.message, true);
     await registrar("equipo_liberado", lic.id, { codigo: a.codigo_equipo }); avisar("Equipo liberado"); await cargar(); await cambio();
   };
 
   return (
-    <>
-      <div className="a-velo" onClick={cerrar} />
-      <div className="a-drawer">
-        <h2 className="mono" style={{ fontSize: 17 }}>{lic.clave}</h2>
-        <div className="sub">{lic.cliente} · {lic.sitio}</div>
+    <Panel titulo={<span className="mono" style={{ fontSize: 17 }}>{lic.clave}</span>} sub={`${lic.cliente} · ${lic.sitio}`} cerrar={cerrar}
+      acciones={<>
+        <button className="a-btn" onClick={() => void copiar(lic.clave, "Clave copiada")}>Copiar clave</button>
+        {lic.revocada
+          ? <button className="a-btn" onClick={() => actualizar({ revocada: false }, "licencia_reactivada", "Licencia reactivada")}>Reactivar</button>
+          : <button className="a-btn pel" onClick={async () => (await confirmar("Revocar licencia", "No se podrá activar ni renovar en ningún equipo. Los equipos activos pasan a modo demostración en su próxima verificación en línea.", { si: "Revocar", peligro: true })) && actualizar({ revocada: true }, "licencia_revocada", "Licencia revocada")}>Revocar</button>}
+      </>}>
         <div><Pildora estado={lic.estado} /></div>
         <dl className="a-dl">
           <dt>Tipo</dt><dd>{lic.tipo}</dd><dt>Vence</dt><dd>{lic.vence ? fecha(lic.vence) : "Perpetua"}</dd>
@@ -178,7 +178,7 @@ function Detalle({ lic, cerrar, cambio }: { lic: LicEstado; cerrar: () => void; 
         </div>
         {lic.tipo !== "perpetua" && (
           <div className="a-sec"><h3>Renovar</h3>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="a-renovar">
               <input className="a-in" type="date" value={vence} onChange={(e) => setVence(e.target.value)} style={{ flex: 1 }} />
               <button className="a-btn pri" onClick={() => actualizar({ vence }, "licencia_renovada", "Vencimiento actualizado")}>Guardar fecha</button>
             </div>
@@ -189,14 +189,7 @@ function Detalle({ lic, cerrar, cambio }: { lic: LicEstado; cerrar: () => void; 
           <textarea className="a-in" rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
           <button className="a-btn ch" style={{ alignSelf: "flex-start" }} onClick={() => actualizar({ notas: notas || null }, "notas_editadas", "Notas guardadas")}>Guardar notas</button>
         </div>
-        <div className="a-acc">
-          <button className="a-btn" onClick={cerrar}>Cerrar</button>
-          {lic.revocada
-            ? <button className="a-btn" onClick={() => actualizar({ revocada: false }, "licencia_reactivada", "Licencia reactivada")}>Reactivar</button>
-            : <button className="a-btn pel" onClick={() => confirm("¿Revocar esta licencia? No se podrá activar ni renovar en ningún equipo.") && actualizar({ revocada: true }, "licencia_revocada", "Licencia revocada")}>Revocar</button>}
-        </div>
-      </div>
-    </>
+    </Panel>
   );
 }
 
@@ -205,4 +198,5 @@ function exportar(lics: LicEstado[]) {
     ...lics.map((l) => [l.clave, l.cliente, l.sitio, l.tipo, l.vence ?? "", l.estado, l.codigo_equipo ?? "", String(l.brazos_max)])];
   const csv = "﻿" + filas.map((f) => f.map((x) => `"${x.replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "licencias-aforia360.csv"; a.click();
+  avisar(`Exportadas ${lics.length} licencias`);
 }
