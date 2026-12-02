@@ -203,3 +203,18 @@ html.a-bloqueado .a-drawer-cuerpo, html.a-bloqueado .a-lat { touch-action: pan-y
   .a-tabla.tarjetas tr:has(.a-vacio) { padding: 0; }
   .a-tabla.tarjetas tr.clic:hover td { background: none; }
 }
+
+/* ---------- Jalar para actualizar ---------- */
+.a-jalar { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top)); z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.a-jalar.suelto { transition: transform .25s ease, opacity .25s ease; }
+.a-jalar .burbuja { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgba(22,32,26,.18); display: grid; place-items: center; }
+.a-jalar .burbuja img { width: 24px; height: 24px; transition: transform .05s linear; }
+.a-jalar .aro { position: absolute; inset: 3px; width: 40px; height: 40px; transform: rotate(-90deg); }
+.a-jalar .pista { fill: none; stroke: #eef1ee; stroke-width: 3; }
+.a-jalar .arco { fill: none; stroke: #1f7a4d; stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray .1s linear; }
+.a-jalar .listo .arco { stroke: #86E3BA; }
+.a-jalar .girando .aro { animation: a-gira-90 .8s linear infinite; }
+.a-jalar .girando img { animation: a-late 1.2s ease-in-out infinite; }
+@keyframes a-gira-90 { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+.a-jalar .tx { font-size: 12px; font-weight: 600; color: #36423b; background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 99px; box-shadow: 0 2px 8px rgba(22,32,26,.08); }
+@media (min-width: 901px) { .a-jalar { top: 16px; } }

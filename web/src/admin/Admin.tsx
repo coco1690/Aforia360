@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 import { Licencias } from "./Licencias";
 import { Clientes, Activaciones, Versiones, Bitacora } from "./Secciones";
 import { avisar, Cargador, Confirmaciones, confirmar, Toast, useBloquearScroll } from "./ui";
+import { JalarParaRecargar } from "./Refrescar";
 import { alCambiarInstalacion, esIOS, instalada, instalar, puedeInstalar } from "./pwa";
 import "./admin.css";
 
@@ -24,6 +25,7 @@ export function Admin() {
   const [menu, setMenu] = useState(false);
   const [, refrescar] = useState(0);
   const [verAyudaIOS, setVerAyudaIOS] = useState(false);
+  const [recargas, setRecargas] = useState(0);
   const [listo, setListo] = useState(false); // el cargador se muestra al menos un momento, sin parpadeo
   useBloquearScroll(menu);
   useEffect(() => alCambiarInstalacion(() => refrescar((n) => n + 1)), []);
@@ -84,7 +86,8 @@ export function Admin() {
             <div style={{ minWidth: 0 }}><div className="em">{sesion.user.email}</div><button onClick={salir}>Cerrar sesión</button></div>
           </div>
         </aside>
-        <main className="a-main" key={sec}>
+        <JalarParaRecargar recargar={() => setRecargas((n) => n + 1)} />
+        <main className="a-main" key={`${sec}-${recargas}`}>
           {sec === "licencias" && <Licencias />}
           {sec === "clientes" && <Clientes />}
           {sec === "activaciones" && <Activaciones />}
