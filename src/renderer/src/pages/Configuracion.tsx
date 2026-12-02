@@ -51,7 +51,7 @@ export function Configuracion() {
   const activos = c.brazos.filter((b) => b.activo).length;
   const agregarBrazo = () => {
     if (maxBrazos && activos >= maxBrazos)
-      return useApp.getState().avisar(`La licencia de este equipo permite ${maxBrazos} brazos activos. Desactive uno o pida ampliar la licencia.`, true);
+      return useApp.getState().avisar("La licencia de este equipo no permite más brazos activos. Desactive uno o pida ampliar la licencia.", true);
     const nums = c.brazos.map((b) => Number(/(\d+)\s*$/.exec(b.nombre)?.[1] ?? 0));
     const sig = Math.max(0, ...nums) + 1;
     const tags = c.brazos.map((b) => Number(/(\d+)\s*$/.exec(b.fcTag)?.[1] ?? -1));
@@ -123,7 +123,6 @@ export function Configuracion() {
             {enLinea > 0 && <span className="pildora verde">{enLinea} en línea</span>}
             {caidos > 0 && <span className="pildora rojo">{caidos} sin respuesta</span>}
             <button className="btn chico" onClick={() => probarTodos(c)}>Probar todos</button>
-            {maxBrazos > 0 && <span className="suave" style={{ fontSize: 12 }} title="Brazos activos / permitidos por la licencia">{activos}/{maxBrazos} brazos</span>}
             <button className="btn chico" onClick={agregarBrazo}>+ Agregar brazo</button>
           </div>
           <div className="tabla-caja">

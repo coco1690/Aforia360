@@ -24,7 +24,7 @@ export function Activacion() {
   const [copiado, setCopiado] = useState(false);
   if (!licencia) return null;
   const cerrar = () => useApp.setState({ verActivacion: false });
-  const listo = (e: EstadoLicencia) => { useApp.setState({ licencia: e }); useApp.getState().avisar(`Licencia activada: ${e.datos?.cliente} · ${e.datos?.sitio}`); };
+  const listo = (e: EstadoLicencia) => { useApp.setState({ licencia: e }); useApp.getState().avisar("Licencia activada"); };
 
   const activar = async (ev: FormEvent) => {
     ev.preventDefault(); setError("");
@@ -52,14 +52,8 @@ export function Activacion() {
         {activa && d ? (
           <>
             <dl className="act-dl">
-              <dt>Cliente</dt><dd>{d.cliente}</dd>
-              <dt>Sitio</dt><dd>{d.sitio}</dd>
               <dt>Vence</dt><dd>{d.vence ? fechaCO(d.vence) : "No vence"}</dd>
-              <dt>Brazos</dt><dd>hasta {d.brazosMax}</dd>
-              <dt>Clave</dt><dd className="mono">{d.clave}</dd>
-              <dt>Verificada</dt><dd>{licencia.verificada ? new Date(licencia.verificada).toLocaleString("es-CO") : "—"}</dd>
             </dl>
-            <div className="act-cod"><span className="suave">Código de este equipo</span><div className="mono">{licencia.codigo}</div></div>
           </>
         ) : (
           <>
@@ -80,7 +74,6 @@ export function Activacion() {
         {error && <div className="falta" role="alert">{error}</div>}
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 4 }}>
           {activa && <button className="btn" disabled={trabajando} onClick={verificar}>{trabajando ? "Verificando…" : "Verificar ahora"}</button>}
-          {activa && <button className="btn" onClick={archivo}>Cargar otro archivo .lic</button>}
           <button className="btn" onClick={cerrar}>{activa ? "Cerrar" : "Seguir en modo demostración"}</button>
         </div>
         {!activa && <div className="suave act-nota" style={{ marginTop: 6 }}>Sin licencia el programa abre en modo demostración y no lee los DL8000.</div>}

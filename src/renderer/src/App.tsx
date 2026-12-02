@@ -60,11 +60,14 @@ export default function App() {
         </button>
         <div className="pie-lateral">
           <div style={{ color: "#fff" }}><span className={`punto ${pausado || demo ? "off" : ""}`} />{demo ? "Modo demostración" : pausado ? "Monitor en pausa" : "Monitor activo"}</div>
-          <button className="pie-licencia" onClick={() => useApp.setState({ verActivacion: true })}>
-            {licencia?.estado === "activa" && licencia.datos
-              ? <>Licencia: {licencia.datos.sitio}{licencia.datos.vence ? ` · vence ${new Date(`${licencia.datos.vence}T12:00:00`).toLocaleDateString("es-CO")}` : ""}</>
-              : <span style={{ color: "#f0b35a" }}>Activar licencia</span>}
-          </button>
+          {/* La licencia solo la ve el administrador (y solo su vencimiento); sin licencia, cualquiera puede activarla */}
+          {demo ? (
+            <button className="pie-licencia" onClick={() => useApp.setState({ verActivacion: true })}><span style={{ color: "#f0b35a" }}>Activar licencia</span></button>
+          ) : admin && licencia?.datos ? (
+            <button className="pie-licencia" onClick={() => useApp.setState({ verActivacion: true })}>
+              {licencia.datos.vence ? `Licencia vence ${new Date(`${licencia.datos.vence}T12:00:00`).toLocaleDateString("es-CO")}` : "Licencia sin vencimiento"}
+            </button>
+          ) : null}
           <div>Versión {__VERSION__}</div>
           <div style={{ color: "#93a097", fontSize: 11 }}>Creado por Diego Rodríguez</div>
         </div>
@@ -86,7 +89,7 @@ export default function App() {
         {vista.v === "mapa" && admin && <MapaRegistros />}
       </main>
       {pedirClave && <AccesoAdmin />}
-      {verActivacion && <Activacion />}
+      {verActivacion && (demo || admin) && <Activacion />}
       {toast && <div className={`toast ${toast.error ? "error" : ""}`} role="status">{toast.texto}</div>}
     </div>
   );
