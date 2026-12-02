@@ -74,12 +74,12 @@ export function Licencias() {
             return (
               <tr key={l.id} className="clic" onClick={() => setVer(l)}>
                 <td data-l="Clave" className="mono titulo">{l.clave}</td>
-                <td data-l="Cliente"><span><b>{l.cliente}</b> · {l.sitio}</span></td>
+                <td data-l="Cliente" className="ancho"><span><b>{l.cliente}</b> · {l.sitio}</span></td>
                 <td data-l="Equipo" className="mono"><span>{l.codigo_equipo ?? <span className="suave">— sin equipo —</span>}{l.equipos_activos > 1 ? ` (+${l.equipos_activos - 1})` : ""}</span></td>
                 <td data-l="Activación">{met ? `${met === "archivo" ? "Archivo .lic" : "En línea"} · ${fecha(f)}` : <span className="suave">—</span>}</td>
                 <td data-l="Vence">{l.vence ? fecha(l.vence) : "Perpetua"}</td>
-                <td data-l="Estado"><Pildora estado={l.estado} /></td>
-                <td className="acc"><button className="a-btn ch" onClick={(e) => { e.stopPropagation(); setVer(l); }}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver"}</button></td>
+                <td data-l="Estado" className="esquina"><Pildora estado={l.estado} /></td>
+                <td className="acc solo-esc"><button className="a-btn ch" onClick={(e) => { e.stopPropagation(); setVer(l); }}>{l.estado === "vence_pronto" || l.estado === "vencida" ? "Renovar" : "Ver"}</button></td>
               </tr>
             );
           })}
