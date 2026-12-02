@@ -10,6 +10,16 @@ export interface LicEstado {
 interface Cliente { id: string; nombre: string }
 interface Activacion { id: string; codigo_equipo: string; metodo: string; nombre_equipo: string | null; version_app: string | null; activa: boolean; fecha: string; ultima_verificacion: string | null; liberada: string | null }
 
+const enDias = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+/** "Dura 1 año", "Dura 6 años y 2 meses"… para revisar la fecha antes de crear. */
+function duracion(vence: string) {
+  const hoy = new Date(); const v = new Date(`${vence}T12:00:00`);
+  const dias = Math.round((v.getTime() - hoy.getTime()) / 86400000);
+  if (dias <= 0) return "⚠ La fecha ya pasó";
+  if (dias < 60) return `Dura ${dias} días`;
+  const meses = Math.round(dias / 30.44); const a = Math.floor(meses / 12), m = meses % 12;
+  return `Dura ${a ? `${a} ${a === 1 ? "año" : "años"}` : ""}${a && m ? " y " : ""}${m ? `${m} ${m === 1 ? "mes" : "meses"}` : ""}`;
+}
 const unAnio = () => { const d = new Date(); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10); };
 
 export function Licencias() {
@@ -96,7 +106,12 @@ function NuevaLicencia({ clientes, cerrar, creada }: { clientes: Cliente[]; cerr
   const [f, setF] = useState({ cliente_id: clientes[0]?.id ?? "", sitio: "", tipo: "anual", vence: unAnio(), brazos_max: 6, equipos_max: 1, notas: "" });
   const [clave, setClave] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => {
+    const v = e.target.value;
+    // Al cambiar el tipo se propone la fecha: anual = 1 año, prueba = 30 días
+    if (k === "tipo") return setF({ ...f, tipo: v, vence: v === "prueba" ? enDias(30) : v === "anual" ? unAnio() : f.vence });
+    setF({ ...f, [k]: v });
+  };
   const crear = async () => {
     setError("");
     if (!f.sitio.trim()) return setError("Escriba el sitio o equipo");
@@ -115,7 +130,8 @@ function NuevaLicencia({ clientes, cerrar, creada }: { clientes: Cliente[]; cerr
         <label className="a-f">Sitio o equipo<input value={f.sitio} onChange={set("sitio")} placeholder="CPF1 · PC del cargadero" disabled={!!clave} /></label>
         <div className="a-fila">
           <label className="a-f">Tipo<select value={f.tipo} onChange={set("tipo")} disabled={!!clave}><option value="anual">Anual</option><option value="perpetua">Perpetua</option><option value="prueba">Prueba</option></select></label>
-          <label className="a-f">Vence<input type="date" value={f.vence} onChange={set("vence")} disabled={!!clave || f.tipo === "perpetua"} /></label>
+          <label className="a-f">Vence<input type="date" value={f.vence} onChange={set("vence")} disabled={!!clave || f.tipo === "perpetua"} />
+            {f.tipo !== "perpetua" && f.vence && <small className="a-pista">{duracion(f.vence)}</small>}</label>
         </div>
         <div className="a-fila">
           <label className="a-f">Brazos máximos<input type="number" min={1} max={50} value={f.brazos_max} onChange={set("brazos_max")} disabled={!!clave} /></label>

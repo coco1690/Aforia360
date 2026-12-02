@@ -71,8 +71,21 @@ let bloqueos = 0;
 export function useBloquearScroll(activo = true) {
   useEffect(() => {
     if (!activo) return;
-    if (bloqueos++ === 0) document.documentElement.classList.add("a-bloqueado");
-    return () => { if (--bloqueos === 0) document.documentElement.classList.remove("a-bloqueado"); };
+    // En iPhone, overflow:hidden no basta: se fija el body en su posición y se restaura al cerrar
+    if (bloqueos++ === 0) {
+      const y = window.scrollY;
+      document.documentElement.classList.add("a-bloqueado");
+      Object.assign(document.body.style, { position: "fixed", top: `-${y}px`, left: "0", right: "0", width: "100%" });
+      document.body.dataset.y = String(y);
+    }
+    return () => {
+      if (--bloqueos === 0) {
+        document.documentElement.classList.remove("a-bloqueado");
+        const y = Number(document.body.dataset.y ?? 0);
+        Object.assign(document.body.style, { position: "", top: "", left: "", right: "", width: "" });
+        window.scrollTo(0, y);
+      }
+    };
   }, [activo]);
 }
 
