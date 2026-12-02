@@ -1,0 +1,41 @@
+{
+  "name": "cargadero-cpf1",
+  "productName": "Aforia 360",
+  "version": "1.2.1",
+  "description": "Monitor DL8000, despachos, guías y tiquetes - Cargadero Crudo CPF1",
+  "main": "./out/main/index.js",
+  "author": "Novura",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "simulador": "tsx scripts/simulador.ts",
+    "dist": "electron-vite build && electron-builder --win --x64",
+    "dev:sim": "cross-env CARGADERO_SIM=1 electron-vite dev",
+    "prueba": "tsx --tsconfig tsconfig.node.json scripts/prueba-motor.ts"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "playwright-core": "^1.65.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "zustand": "^5.1.0"
+  }
+}

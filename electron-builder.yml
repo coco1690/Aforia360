@@ -1,0 +1,28 @@
+appId: co.novura.cargadero-cpf1
+productName: Aforia 360
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**
+  - resources/**
+  - package.json
+  - "!**/*.map"
+  - "!node_modules/sql.js/dist/!(sql-wasm.js|sql-wasm.wasm)"
+  - "!node_modules/sql.js/{documentation,examples,src,test,.devcontainer}/**"
+asarUnpack:
+  - node_modules/sql.js/dist/*.wasm
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+  artifactName: Aforia-360-${version}-win-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Aforia 360
+  artifactName: Aforia-360-Setup-${version}.exe
